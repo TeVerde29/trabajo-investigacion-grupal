@@ -122,3 +122,64 @@ Carpeta de exportaciones: `BD/`
 2. Verificar en **EBSCOhost (`S03`)** si había más de 10 resultados y pegar la ecuación exacta usada.
 3. Pegar la ecuación exacta usada en **SciELO (`S04`)**.
 4. Consolidar los 5 archivos de `BD/`, normalizar columnas (especialmente `SciELO.csv` sin cabecera y `Science Direct.ris` en formato RIS), detectar duplicados y evaluar el registro de `2027` de IOPscience en `P2_Depuracion`.
+
+
+---
+
+## 7. Actualización de sesión — Scopus, conversión RIS→CSV, consolidado, P2 y preparación de P3 (`2026-12-30`)
+
+### 7.1. Ruta actual del proyecto y equipo
+- **Ruta actual del repositorio:** `c:\Users\falabella\OneDrive\Documentos\Repositorios\trabajo-investigacion-grupal` *(antes era `Repositorio`, ahora `Repositorios` en plural).*
+- **Investigador responsable (`INICIO!C19`):** `Dr. Jorge Luis Hilario Rivas`
+- **Revisor 1 (`INICIO!C20`):** `Pedro Giovanni Ricra Figueroa`
+- **Revisor 2 (`INICIO!C21`):** `Andy Erick Rioja López`
+
+### 7.2. Actualización de `P1_Exploracion` en `Grupo 8.xlsx` (ya aplicada)
+Se colocó **Scopus** como primera fuente (`S01`) y se renumeraron las demás (`S02`–`S06`). Total en `RESUMEN_PRISMA!B6`: **385 registros**.
+
+| Fila | `Search_ID` | Fuente | Plataforma | Registros | Archivo |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| 6 | `S01` | **Scopus** | Elsevier | **297** | `BD/Scopus.csv` |
+| 7 | `S02` | IEEE Xplore | IEEE | 11 | `BD/IEEE Xplore.csv` |
+| 8 | `S03` | ScienceDirect | Elsevier | 7 | `BD/Science Direct.ris` |
+| 9 | `S04` | EBSCOhost | EBSCOhost | 10 | `BD/EBSCOhost.csv` |
+| 10 | `S05` | SciELO | SciELO | 5 | `BD/SciELO.csv` |
+| 11 | `S06` | IOPscience | IOP Publishing | 55 | `BD/IOPscience.csv` |
+
+- **Detalle de `S01` (Scopus):** `Search within: Article title, Abstract, Keywords; Year: 2023–2026; Document type: Article, Conference paper; Access: All Open Access; Language: English` (160 Article, 137 Conference paper; 2023: 3, 2024: 25, 2025: 85, 2026: 184).
+- **Typo pendiente de corregir en `P1_Exploracion`:** la URL de `S06` IOPscience figura como `https://iopscience.iop.org.org/` (debe ser `https://iopscience.iop.org/`).
+- **Pendiente también en `P1_Exploracion`:** agregar a `Andy Erick Rioja López` junto a `Pedro Giovanni Ricra Figueroa` en la columna `Ejecutado por` (`M6:M11`).
+
+### 7.3. Archivos CSV generados en `BD/` (ya creados, UTF-8 con BOM)
+1. **`BD/Science Direct.csv`** — 7 registros, 13 columnas. Conversión completa de `BD/Science Direct.ris` sin pérdida de datos (`TY`, `T1`, `AU`, `JO`, `VL`, `SP`, `PY`, `DA`, `SN`, `DO`, `UR`, `KW`, `AB`; campos repetibles `AU` y `KW` unidos con `; `).
+2. **`BD/Consolidado_Todas_BD.csv`** — **385 registros**, 23 columnas unificadas (`Registro_ID` `R0001`–`R0385`), ordenados `S01`→`S06`, sin eliminar duplicados y 0 títulos vacíos.
+3. **`BD/Consolidado_Sin_Duplicados.csv`** — **369 registros** únicos dentro del periodo `2019–2026`.
+
+### 7.4. Estado actual de `P2_Depuracion` en `Grupo 8.xlsx` (ya aplicado)
+- Filas `6–390`: **385 registros** importados (`R0001`–`R0385`), 1 fila por registro.
+- **15 duplicados exactos eliminados (`Eliminar duplicado`, `DUP01`–`DUP15`):** todos coinciden 100% por DOI normalizado y título normalizado con `S01 Scopus`:
+  - `S03 ScienceDirect`: **7** duplicados
+  - `S02 IEEE Xplore`: **4** duplicados
+  - `S04 EBSCOhost`: **3** duplicados
+  - `S06 IOPscience`: **1** duplicado
+  - `S05 SciELO`: **0** duplicados
+- **Casi duplicados (similitud de título ≥ 0.85):** **0** pares encontrados.
+- **1 retirada por otro motivo (`Retirar por otro motivo`):** `R0344` (`S06 IOPscience`, año `2027`, fuera del periodo `2019–2026`).
+- **369 registros conservados (`Conservar`):** `S01 Scopus`: 297 · `S02 IEEE Xplore`: 7 · `S04 EBSCOhost`: 7 · `S05 SciELO`: 5 · `S06 IOPscience`: 53.
+- **Fórmula `RESUMEN_PRISMA!B9`:** `385 − 15 − 1 = 369`.
+- **Pendiente en `P2_Depuracion`:** actualmente la columna `Revisor` (`N6:N390`) solo tiene a `Pedro Giovanni Ricra Figueroa`; el usuario pidió poner a **ambos**: `Pedro Giovanni Ricra Figueroa; Andy Erick Rioja López`.
+
+### 7.5. Auditoría rápida contra `ACTIVIDADES`
+- **`P1` (filas 6–15):** pregunta, objetivo, PICOD, bases, ecuación booleana, fechas/filtros y conteos están cumplidos. Puntos a cuidar: documentar explícitamente *Open Access Only* en `INICIO`, literatura gris marcada como `No aplica` si no se usará, verificar paginación/operadores de `EBSCOhost (S04)` y corregir la URL de `IOPscience (S06)`.
+- **`P2` (filas 16–20):** duplicados exactos, trazabilidad (`DUP01`–`DUP15`, ID retenido, observaciones) y conciliación PRISMA cumplidos. Se usó CSV/Python (`Otro`) en vez de un gestor como Zotero/Mendeley/Rayyan.
+- **`ACTIVIDADES` (filas 6–25):** todavía están en `No iniciado` sin responsable/fecha/evidencia; el usuario pidió rellenarlas hasta donde se completó (Pasos 1, 2 y 3).
+
+### 7.6. Tarea pendiente lista para ejecutar en la nueva sesión
+Ya se creó el script **`ejecutar_p3_y_actualizar_excel.py`** en la raíz del proyecto (`c:\Users\falabella\OneDrive\Documentos\Repositorios\trabajo-investigacion-grupal\ejecutar_p3_y_actualizar_excel.py`), **aún NO ejecutado** (se bloqueó en la sesión anterior porque la terminal apuntaba a la ruta antigua `Repositorio` en singular).
+
+En el nuevo chat (ya abierto en `Repositorios`), ejecutar el script con `Grupo 8.xlsx` cerrado en Excel para:
+1. Actualizar `P1_Exploracion` (`Ejecutado por` con ambos revisores + corregir URL `iopscience.iop.org`).
+2. Actualizar `P2_Depuracion` (`Revisor` con ambos nombres en las 385 filas).
+3. Ejecutar `P3_Cribado` sobre los **369 registros** de `BD/Consolidado_Sin_Duplicados.csv` (piloto `n=20`, revisión dual independiente `R1`/`R2`, preservando las fórmulas de concordancia en columna `I`, resolución por consenso PRISMA, separación de revisiones secundarias/surveys) y exportar `BD/P3_Cribado_Resultados.csv` y `BD/P3_Avanzan_Elegibilidad.csv`.
+4. Rellenar `ACTIVIDADES` filas `6–25` (Pasos 1, 2 y 3) con `Estado`, `Responsable` (ambos), `Fecha de cierre` y `Evidencia / observaciones`.
+5. Verificar los resultados finales en `RESUMEN_PRISMA` y `P3_Cribado`.
